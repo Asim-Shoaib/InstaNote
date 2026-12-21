@@ -21,6 +21,7 @@ import com.instanote.requests.NotesRequest;
 import com.instanote.utils.JwtUtil;
 import com.instanote.utils.NotesGenerator;
 import com.instanote.esp.models.Notes;
+import com.instanote.esp.models.NoteSummary;
 import com.instanote.esp.repository.NotesRepository;
 import com.instanote.esp.repository.UserRepository;
 
@@ -94,6 +95,23 @@ public class ApiController {
         return ResponseEntity.ok(userNotes);
     }
 
+
+    @GetMapping("/notes/summaries")
+    public ResponseEntity<?> getNoteSummaries(@RequestHeader(HttpHeaders.AUTHORIZATION) String authorizationHeader) {
+        String username = null;
+        if (authorizationHeader != null && authorizationHeader.startsWith("Bearer ")) {
+            username = JwtUtil.extractUsername(authorizationHeader.substring(7));
+        }
+        if (username == null || !userRepository.existsByUsername(username)) {
+            return ResponseEntity.status(HttpStatus.UNAUTHORIZED).body("Unauthorized");
+        }
+        List<NoteSummary> summaries = notesRepository.findByUsername(username).stream()
+                .map(NoteSummary::from)
+                .toList();
+        return ResponseEntity.ok(java.util.Map.of(
+                "count", notesRepository.countByUsername(username),
+                "notes", summaries));
+    }
 
     @GetMapping("/notes/{id}")
     public ResponseEntity<?> getNoteById(@PathVariable Long id, @RequestHeader(HttpHeaders.AUTHORIZATION) String authorizationHeader) {
