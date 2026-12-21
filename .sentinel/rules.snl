@@ -1,0 +1,54 @@
+# .sentinel/rules.snl: how Sentinel keeps this repo's docs and diagrams up to date.
+# Edit it like code; Sentinel reads it on every push and pull request.
+# A part is a named set of paths. On push, `when <condition> -> <action>;` picks the docs to update
+# (update doc, redraw class|er|sequence|architecture). On pr, checks flag findings in the review comment.
+# The Rules tab on Sentinel checks this file as you type.
+
+ignore "**/*.md", "**/*.lock", "**/*.json";
+ignore "dist/**", "build/**", "node_modules/**", "vendor/**", "coverage/**";
+
+limit tasks 8 per run;
+limit diagrams 3 per run;
+limit comments 10;
+
+part "src/main/java/com/instanote" {
+  paths "src/main/java/com/instanote/**";
+  on push {
+    when changed "src/main/java/com/instanote/**" -> update doc;
+    when added matches /\b(class|interface|record|struct|enum)\s+\w+/ -> redraw class;
+  }
+}
+
+part "src/main/java/com/instanote/esp" {
+  paths "src/main/java/com/instanote/esp/**";
+  on push {
+    when changed "src/main/java/com/instanote/esp/**" -> update doc;
+    when added matches /\b(class|interface|record|struct|enum)\s+\w+/ -> redraw class;
+    when lines added > 80 -> redraw sequence;
+  }
+}
+
+part "src/main/java/com/instanote/esp/requests" {
+  paths "src/main/java/com/instanote/esp/requests/**";
+  on push {
+    when changed "src/main/java/com/instanote/esp/requests/**" -> update doc;
+    when added matches /\b(class|interface|record|struct|enum)\s+\w+/ -> redraw class;
+  }
+}
+
+part "src/main/java/com/instanote/utils" {
+  paths "src/main/java/com/instanote/utils/**";
+  on push {
+    when changed "src/main/java/com/instanote/utils/**" -> update doc;
+    when added matches /\b(class|interface|record|struct|enum)\s+\w+/ -> redraw class;
+  }
+}
+
+on push {
+  when files changed >= 20 -> redraw architecture;
+}
+
+on pr {
+  flag secrets;
+  warn when files changed > 30;
+}
