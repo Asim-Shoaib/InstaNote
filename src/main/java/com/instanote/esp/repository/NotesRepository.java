@@ -9,4 +9,6 @@ import java.util.List;
 @Repository
 public interface NotesRepository extends JpaRepository<Notes, Long> {
     List<Notes> findByUsername(String username);
+
+    List<Notes> findByUsernameAndNotesContainingIgnoreCase(String username, String text);
 }
