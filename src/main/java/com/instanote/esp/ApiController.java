@@ -15,13 +15,11 @@ import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestHeader;
 import org.springframework.web.bind.annotation.RequestMapping;
-import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
 import com.instanote.requests.NotesRequest;
 import com.instanote.utils.JwtUtil;
 import com.instanote.utils.NotesGenerator;
-import com.instanote.esp.models.NoteMatch;
 import com.instanote.esp.models.Notes;
 import com.instanote.esp.repository.NotesRepository;
 import com.instanote.esp.repository.UserRepository;
@@ -96,24 +94,6 @@ public class ApiController {
         return ResponseEntity.ok(userNotes);
     }
 
-
-    @GetMapping("/notes/search")
-    public ResponseEntity<?> searchNotes(@RequestParam("q") String query, @RequestHeader(HttpHeaders.AUTHORIZATION) String authorizationHeader) {
-        String username = null;
-        if (authorizationHeader != null && authorizationHeader.startsWith("Bearer ")) {
-            username = JwtUtil.extractUsername(authorizationHeader.substring(7));
-        }
-        if (username == null || !userRepository.existsByUsername(username)) {
-            return ResponseEntity.status(HttpStatus.UNAUTHORIZED).body("Unauthorized");
-        }
-        if (query == null || query.isBlank()) {
-            return ResponseEntity.badRequest().body("Search text is empty");
-        }
-        List<NoteMatch> matches = notesRepository.findByUsernameAndNotesContainingIgnoreCase(username, query).stream()
-                .map(n -> NoteMatch.of(n, query))
-                .toList();
-        return ResponseEntity.ok(matches);
-    }
 
     @GetMapping("/notes/{id}")
     public ResponseEntity<?> getNoteById(@PathVariable Long id, @RequestHeader(HttpHeaders.AUTHORIZATION) String authorizationHeader) {
